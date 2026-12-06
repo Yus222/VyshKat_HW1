@@ -1,0 +1,232 @@
+{
+  "info": {
+    "name": "ВышBuild — КПО ДЗ № 3",
+    "description": "Ключевые API через Gateway. Выполняйте запросы по порядку.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "submissionId",
+      "value": ""
+    },
+    {
+      "key": "artifactId",
+      "value": ""
+    },
+    {
+      "key": "reportId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Загрузить сдачу",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/submissions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "submissions"
+          ]
+        },
+        "description": "Выберите локальный исходник в поле file; например, Gateway/Program.cs.",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "student",
+              "value": "Иванов Иван",
+              "type": "text"
+            },
+            {
+              "key": "assignmentId",
+              "value": "DZ-3",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  const data = pm.response.json();",
+              "  pm.collectionVariables.set(\"submissionId\", data.submissionId);",
+              "  pm.collectionVariables.set(\"artifactId\", data.artifactId);",
+              "  pm.collectionVariables.set(\"reportId\", data.reportId);",
+              "  pm.test(\"Отчёт получен\", () => pm.expect(data.status).to.be.oneOf([\"SUCCESS\", \"FAILED\"]));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Получить сдачу",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/submissions/{{submissionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "submissions",
+            "{{submissionId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Сдача существует\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Скачать артефакт",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/artifacts/{{artifactId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "artifacts",
+            "{{artifactId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Файл доступен\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Получить отчёт",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reports/{{reportId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "reports",
+            "{{reportId}}"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Отчёт существует\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Сводка по заданию",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/assignments/DZ-3/reports",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "assignments",
+            "DZ-3",
+            "reports"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Сводка получена\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  const data = pm.response.json();",
+              "  pm.test(\"Счётчики согласованы\", () => pm.expect(data.total).to.eql(data.successful + data.failed));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Визуализация",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/dashboard",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dashboard"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Страница доступна\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

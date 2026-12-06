@@ -1,0 +1,32 @@
+services:
+  store:
+    build: ./StoreService
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - store_data:/data
+
+  analyze:
+    build: ./AnalysisService
+    environment:
+      DATA_DIR: /data
+      STORE_URL: http://store:8080
+    volumes:
+      - analysis_data:/data
+    depends_on:
+      - store
+
+  gateway:
+    build: ./Gateway
+    ports:
+      - "8080:8080"
+    environment:
+      STORE_URL: http://store:8080
+      ANALYZE_URL: http://analyze:8080
+    depends_on:
+      - store
+      - analyze
+
+volumes:
+  store_data:
+  analysis_data:
